@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: 222 100% 50%;
+  --secondary: 262 83% 58%;
+  --accent: 339 90% 51%;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: linear-gradient(
+      to bottom right,
+      oklch(0.985 0.001 247.858),
+      oklch(0.965 0.016 252.417)
+    );
+    min-height: 100vh;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn-primary {
+    background-color: oklch(0.623 0.214 259.815);
+    color: white;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+    transform: scale(1);
+  }
+
+  .btn-primary:hover {
+    background-color: oklch(0.527 0.194 262.881);
+    transform: scale(1.05);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.95);
+  }
+
+  .btn-secondary {
+    background-color: oklch(0.558 0.288 293.009);
+    color: white;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background-color: oklch(0.488 0.265 293.189);
+  }
+
+  .battle-card {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow:
+      0 20px 25px -5px rgb(0 0 0 / 0.1),
+      0 8px 10px -6px rgb(0 0 0 / 0.1);
+    padding: 1.5rem;
+    border: 2px solid oklch(0.967 0.003 247.858);
+    transition: all 0.2s;
+  }
+
+  .battle-card:hover {
+    border-color: oklch(0.901 0.034 247.858);
+  }
+
+  .timer-pulse {
+    animation: pulse 1s infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
