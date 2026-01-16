@@ -218,6 +218,14 @@ export class BattleService {
         startedAt: battle.started_at ? new Date(battle.started_at) : undefined,
         finishedAt: battle.finished_at ? new Date(battle.finished_at) : undefined
       }
+      
+      console.log('✅ Battle created successfully:', battle.id);
+      console.log('📋 Battle details:', {
+      player1: player1User.username,
+      player2: player2User.username,
+      questions: selectedQuestions.length,
+      status: battle.status
+    });
 
       console.log('🎉 Battle response prepared successfully')
       return { 
@@ -225,7 +233,7 @@ export class BattleService {
         battle: battleResponse 
       }
     } catch (error: any) {
-      console.error('💥 CRITICAL Error creating battle:', error)
+      console.error('💥 CRITICAL Error creating battle:', {error: error.message, stack: error.stack, player1DbId, player2DbId});
       return { 
         success: false, 
         error: error?.message || 'Unknown error creating battle' 

@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { Header } from "@/components/layout/Header";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ConditionalHeader } from "@/components/layout/ConditionalHeader";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,7 +25,8 @@ export default function RootLayout({
         <body className={`${inter.className} min-h-screen`}>
           <Providers>
             <div className="flex flex-col min-h-screen">
-              <Header />
+              {/* Replace Header with ConditionalHeader */}
+              <ConditionalHeader />
               <main className="flex-1 container mx-auto px-4 py-8">
                 {children}
               </main>

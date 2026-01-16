@@ -181,9 +181,9 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="lg:ml-64 p-4 lg:p-6">
-        <div className="max-w-7xl mx-auto">
+      {/* Main content - REMOVED container padding since root layout already has it */}
+      <main className="lg:ml-64">
+        <div className="max-w-7xl mx-auto p-4 lg:p-6">
           {/* Admin header */}
           <div className="mb-6 lg:mb-8">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

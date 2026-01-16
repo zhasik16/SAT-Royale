@@ -27,6 +27,14 @@ export default function BattlePage() {
   const router = useRouter();
   const { isSignedIn, isLoaded, user } = useUser();
 
+  console.log("🔍 [BattlePage] Component rendered");
+  console.log("📊 [BattlePage] User state:", {
+    isSignedIn,
+    isLoaded,
+    userId: user?.id,
+    username: user?.username,
+  });
+
   // Use the real battle hook with proper typing
   const {
     currentBattle,
@@ -40,12 +48,27 @@ export default function BattlePage() {
     loadBattle,
   } = useBattle();
 
+  console.log("🔍 [BattlePage] useBattle state:", {
+    currentBattle: currentBattle
+      ? {
+          id: currentBattle.id,
+          status: currentBattle.status,
+          player1: currentBattle.player1?.username,
+          player2: currentBattle.player2?.username,
+        }
+      : null,
+    isSearching,
+    queuePosition,
+    battleError,
+  });
+
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [answerStartTime, setAnswerStartTime] = useState<number>(0);
   const [localBattle, setLocalBattle] = useState<Battle | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [localError, setLocalError] = useState<string | null>(null);
   const hasAttemptedLoad = useRef(false);
 
   // Sync local state with hook state - ALWAYS RUNS
@@ -163,25 +186,42 @@ export default function BattlePage() {
   // Start real matchmaking
   const startRealMatchmaking = async () => {
     try {
+      setLocalError(null);
       await startMatchmaking();
     } catch (error) {
       console.error("Matchmaking error:", error);
+      setLocalError("Failed to start matchmaking. Please try again.");
     }
   };
 
-  // Show loading while checking auth or initializing
-  if (!isLoaded || isLoading) {
+  // Handle cancel matchmaking/battle
+  // Handle cancel matchmaking/battle
+  const handleCancel = async () => {
+    try {
+      await cancelMatchmaking();
+      // Reset local state
+      setLocalBattle(null);
+      setLocalError(null);
+      // isSearching will be automatically updated by the hook
+    } catch (error) {
+      console.error("Failed to cancel:", error);
+      setLocalError("Failed to cancel. Please refresh the page.");
+    }
+  };
+
+  // Show loading while Clerk is initializing
+  if (!isLoaded) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading battle system...</p>
+          <p className="text-gray-600">Loading...</p>
         </div>
       </div>
     );
   }
 
-  // Show auth required screen
+  // Once Clerk is loaded, check if user is signed in
   if (!isSignedIn) {
     return (
       <div className="max-w-2xl mx-auto py-12">
@@ -314,7 +354,7 @@ export default function BattlePage() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
-              onClick={cancelMatchmaking}
+              onClick={handleCancel}
               className="px-6 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors inline-flex items-center justify-center"
             >
               <X className="mr-2 h-5 w-5" />
@@ -322,9 +362,9 @@ export default function BattlePage() {
             </button>
           </div>
 
-          {battleError && (
+          {(battleError || localError) && (
             <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 max-w-md mx-auto">
-              {battleError}
+              {battleError || localError}
             </div>
           )}
 
@@ -397,7 +437,7 @@ export default function BattlePage() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
-              onClick={cancelMatchmaking}
+              onClick={handleCancel}
               className="px-6 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors inline-flex items-center justify-center"
             >
               <X className="mr-2 h-5 w-5" />
@@ -405,9 +445,9 @@ export default function BattlePage() {
             </button>
           </div>
 
-          {battleError && (
+          {(battleError || localError) && (
             <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 max-w-md mx-auto">
-              {battleError}
+              {battleError || localError}
             </div>
           )}
 
@@ -537,7 +577,7 @@ export default function BattlePage() {
                 {/* Battle Controls */}
                 <div className="flex justify-center space-x-4">
                   <button
-                    onClick={cancelMatchmaking}
+                    onClick={handleCancel}
                     className="px-6 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                   >
                     Surrender
@@ -681,11 +721,11 @@ export default function BattlePage() {
         </div>
 
         {/* Error Display */}
-        {battleError && (
+        {(battleError || localError) && (
           <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
             <div className="flex items-center">
               <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
-              <span className="text-red-700">{battleError}</span>
+              <span className="text-red-700">{battleError || localError}</span>
             </div>
           </div>
         )}
@@ -706,7 +746,37 @@ export default function BattlePage() {
           Test your SAT skills against other students in real-time battles.
           Answer questions faster and more accurately than your opponent to win!
         </p>
-
+        // Add this in your default state section (where "Ready to Battle?" is
+        shown)
+        <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <h3 className="font-bold text-yellow-800 mb-2">Debug Panel</h3>
+          <div className="space-y-2">
+            <button
+              onClick={() => {
+                console.log("🔍 Manually checking battle state...");
+                console.log("useBattle currentBattle:", currentBattle);
+                console.log("localBattle:", localBattle);
+                console.log("isSearching:", isSearching);
+                if (loadBattle) {
+                  console.log("🔄 Calling loadBattle()");
+                  loadBattle();
+                }
+              }}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm"
+            >
+              Check Battle State
+            </button>
+            <button
+              onClick={() => {
+                console.log("🔄 Manually refreshing page");
+                window.location.reload();
+              }}
+              className="px-4 py-2 bg-gray-500 text-white rounded-lg text-sm ml-2"
+            >
+              Refresh Page
+            </button>
+          </div>
+        </div>
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="text-center p-6 battle-card">
             <Clock className="h-8 w-8 text-blue-600 mx-auto mb-3" />
@@ -724,7 +794,6 @@ export default function BattlePage() {
             <div className="text-gray-600">Rating per Win</div>
           </div>
         </div>
-
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button
             onClick={startRealMatchmaking}
@@ -734,13 +803,11 @@ export default function BattlePage() {
             Start Battle
           </button>
         </div>
-
-        {battleError && (
+        {(battleError || localError) && (
           <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 max-w-md mx-auto">
-            {battleError}
+            {battleError || localError}
           </div>
         )}
-
         <div className="mt-12 battle-card max-w-md mx-auto">
           <h3 className="font-bold mb-3 flex items-center">
             <AlertCircle className="h-4 w-4 mr-2 text-blue-500" />
